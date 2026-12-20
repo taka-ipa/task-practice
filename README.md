@@ -36,11 +36,18 @@
 - Docker / Docker Compose
   - 開発: `db` / `backend` / `frontend`
   - 本番: `db` / `backend` / `frontend` / `nginx`
-- AWS EC2 で本番運用（Nginx のリバースプロキシ + Let's Encrypt の HTTPS。`/` → frontend、`/api/` → backend）
-- GitHub Actions
-  - CI: フロントエンドのビルド / バックエンドの phpunit / Docker イメージのビルド
-  - 毎日の依存パッケージ脆弱性チェック（npm / composer）
-- Dependabot（npm / composer / Docker ベースイメージ / GitHub Actions）
+- 本番構成（Nginx のリバースプロキシ + Let's Encrypt の HTTPS。`/` → frontend、`/api/` → backend）
+  - **現在は停止中**: AWS（EC2 / Route 53 のホストゾーン等）はコスト削減のため削除済み。移行先のサーバーは未定
+  - ドメイン `ikaeri.com` は Route 53 に登録のまま（自動更新は OFF、2027-03-24 に失効）
+- GitHub Actions（**現在は無効化中**）
+  - CI: フロントエンドのビルド / バックエンドの phpunit / Docker イメージのビルド（`.github/workflows/ci.yml`）
+  - 毎日の依存パッケージ脆弱性チェック（npm / composer）（`.github/workflows/audit.yml`）
+  - 再開: `gh api -X PUT repos/taka-ipa/task-practice/actions/permissions -F enabled=true -f allowed_actions=all`
+- Dependabot（**現在は停止中**。設定は `.github/dependabot.yml.disabled` に退避）
+  - 対象: npm / composer / Docker ベースイメージ / GitHub Actions
+  - 再開: `git mv .github/dependabot.yml.disabled .github/dependabot.yml` をコミット・push し、次の 2 つも有効化する
+    - `gh api -X PUT repos/taka-ipa/task-practice/vulnerability-alerts`
+    - `gh api -X PUT repos/taka-ipa/task-practice/automated-security-fixes`
 
 ---
 
